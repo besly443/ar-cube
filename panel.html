@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>AR Cube Control Panel</title>
+
+<style>
+body{
+  font-family: Arial;
+  background:#111;
+  color:#fff;
+  padding:20px;
+}
+
+.card{
+  background:#222;
+  padding:15px;
+  border-radius:10px;
+  margin-bottom:10px;
+}
+
+button{
+  padding:10px;
+  margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<h2>🧊 AR Cube Control Panel</h2>
+
+<div class="card">
+  <label>Face:</label>
+  <select id="face">
+    <option value="0">Face 1</option>
+    <option value="1">Face 2</option>
+    <option value="2">Face 3</option>
+    <option value="3">Face 4</option>
+    <option value="4">Face 5</option>
+    <option value="5">Face 6</option>
+  </select>
+</div>
+
+<div class="card">
+  <input type="file" id="file">
+</div>
+
+<div class="card">
+  <button onclick="save()">💾 Save</button>
+</div>
+
+<script>
+const DB = JSON.parse(localStorage.getItem("cubeDB") || "{}");
+
+function save(){
+  const face = document.getElementById("face").value;
+  const file = document.getElementById("file").files[0];
+
+  if(!file) return;
+
+  const url = URL.createObjectURL(file);
+
+  let type = "image";
+  if(file.type.includes("video")) type="video";
+  if(file.name.endsWith(".glb")) type="model";
+
+  DB[face] = { type, src: url };
+
+  localStorage.setItem("cubeDB", JSON.stringify(DB));
+
+  alert("Saved for Face " + face);
+}
+</script>
+
+</body>
+</html>

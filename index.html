@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>AR Cube Viewer</title>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mind-ar/dist/mindar-image-three.prod.js"></script>
+
+<style>
+body { margin:0; overflow:hidden; }
+</style>
+</head>
+
+<body>
+
+<script>
+const mindarThree = new window.MINDAR.IMAGE.MindARThree({
+  container: document.body,
+  imageTargetSrc: "./cube.mind"
+});
+
+const { scene } = mindarThree;
+
+/* 🧠 Database */
+const DB = JSON.parse(localStorage.getItem("cubeDB") || "{}");
+
+function renderFace(id, group){
+  group.clear();
+
+  const data = DB[id];
+  if(!data) return;
+
+  if(data.type === "image"){
+    const tex = new THREE.TextureLoader().load(data.src);
+
+    const mesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.5,0.5),
+      new THREE.MeshBasicMaterial({ map: tex })
+    );
+
+    group.add(mesh);
+  }
+
+  if(data.type === "video"){
+    const video = document.createElement("video");
+    video.src = data.src;
+    video.autoplay = true;
+    video.loop = true;
+    video.muted = true;
+
+    const texture = new THREE.VideoTexture(video);
+
+    const mesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.6,0.4),
+      new THREE.MeshBasicMaterial({ map: texture })
+    );
+
+    group.add(mesh);
+  }
+
+  if(data.type === "model"){
+    const loader = new THREE.GLTFLoader();
+    loader.load(data.src, (gltf)=>{
+      gltf.scene.scale.set(0.3,0.3,0.3);
+      group.add(gltf.scene);
+    });
+  }
+}
+
+/* 🧊 6 Faces */
+for(let i=0;i<6;i++){
+  const anchor = mindarThree.addAnchor(i);
+
+  anchor.onTargetFound = () => {
+    renderFace(i, anchor.group);
+  };
+}
+
+async function start(){
+  await mindarThree.start();
+}
+start();
+</script>
+
+</body>
+</html>
